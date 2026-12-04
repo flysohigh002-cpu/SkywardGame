@@ -35,9 +35,150 @@ window.ARTICLES_DATA = {
     "showEmptySlots": true
   },
 
-  /* 目前沒有任何正式文章：首頁與文章列表會自動顯示「【文章標題 n】」空白版位。
-     新增文章：到 admin.html 後台新增，或複製下面「【範例】文章格式說明」那一段、改成自己的內容（記得拿掉 draft: true）。 */
+  /* 下面 14 篇是「只有封面圖、文字待填」的空白文章（標【】處請自行填寫）。
+     首頁顯示最新 8 篇，所有文章頁顯示全部。要新增文章：到 admin.html 後台，或複製任一篇、改 id 與內容。
+     最後一篇「【範例】文章格式說明」是草稿（draft: true），不會公開。 */
   articles: [
+    {
+      id: "article-01",
+      title: "【文章標題 1】",
+      category: "遊戲攻略",
+      date: "2026-12-05",
+      summary: "【文章摘要 40～60 字】",
+      cover: "cover-01.webp",
+      coverAlt: "【封面圖說明 1】",
+      body: `【文章內容：段落之間空一行。可用 ## 大標題、### 小標題、- 清單、!! 提示框】`
+    },
+    {
+      id: "article-02",
+      title: "【文章標題 2】",
+      category: "遊戲攻略",
+      date: "2026-12-05",
+      summary: "【文章摘要 40～60 字】",
+      cover: "cover-02.webp",
+      coverAlt: "【封面圖說明 2】",
+      body: `【文章內容：段落之間空一行。可用 ## 大標題、### 小標題、- 清單、!! 提示框】`
+    },
+    {
+      id: "article-03",
+      title: "【文章標題 3】",
+      category: "遊戲攻略",
+      date: "2026-12-05",
+      summary: "【文章摘要 40～60 字】",
+      cover: "cover-03.webp",
+      coverAlt: "【封面圖說明 3】",
+      body: `【文章內容：段落之間空一行。可用 ## 大標題、### 小標題、- 清單、!! 提示框】`
+    },
+    {
+      id: "article-04",
+      title: "【文章標題 4】",
+      category: "遊戲攻略",
+      date: "2026-12-05",
+      summary: "【文章摘要 40～60 字】",
+      cover: "cover-04.webp",
+      coverAlt: "【封面圖說明 4】",
+      body: `【文章內容：段落之間空一行。可用 ## 大標題、### 小標題、- 清單、!! 提示框】`
+    },
+    {
+      id: "article-05",
+      title: "【文章標題 5】",
+      category: "遊戲攻略",
+      date: "2026-12-05",
+      summary: "【文章摘要 40～60 字】",
+      cover: "cover-05.webp",
+      coverAlt: "【封面圖說明 5】",
+      body: `【文章內容：段落之間空一行。可用 ## 大標題、### 小標題、- 清單、!! 提示框】`
+    },
+    {
+      id: "article-06",
+      title: "【文章標題 6】",
+      category: "遊戲攻略",
+      date: "2026-12-05",
+      summary: "【文章摘要 40～60 字】",
+      cover: "cover-06.webp",
+      coverAlt: "【封面圖說明 6】",
+      body: `【文章內容：段落之間空一行。可用 ## 大標題、### 小標題、- 清單、!! 提示框】`
+    },
+    {
+      id: "article-07",
+      title: "【文章標題 7】",
+      category: "遊戲攻略",
+      date: "2026-12-05",
+      summary: "【文章摘要 40～60 字】",
+      cover: "cover-07.webp",
+      coverAlt: "【封面圖說明 7】",
+      body: `【文章內容：段落之間空一行。可用 ## 大標題、### 小標題、- 清單、!! 提示框】`
+    },
+    {
+      id: "article-08",
+      title: "【文章標題 8】",
+      category: "遊戲攻略",
+      date: "2026-12-05",
+      summary: "【文章摘要 40～60 字】",
+      cover: "cover-08.webp",
+      coverAlt: "【封面圖說明 8】",
+      body: `【文章內容：段落之間空一行。可用 ## 大標題、### 小標題、- 清單、!! 提示框】`
+    },
+    {
+      id: "article-09",
+      title: "【文章標題 9】",
+      category: "遊戲攻略",
+      date: "2026-12-05",
+      summary: "【文章摘要 40～60 字】",
+      cover: "cover-09.webp",
+      coverAlt: "【封面圖說明 9】",
+      body: `【文章內容：段落之間空一行。可用 ## 大標題、### 小標題、- 清單、!! 提示框】`
+    },
+    {
+      id: "article-10",
+      title: "【文章標題 10】",
+      category: "遊戲攻略",
+      date: "2026-12-05",
+      summary: "【文章摘要 40～60 字】",
+      cover: "cover-10.webp",
+      coverAlt: "【封面圖說明 10】",
+      body: `【文章內容：段落之間空一行。可用 ## 大標題、### 小標題、- 清單、!! 提示框】`
+    },
+    {
+      id: "article-12",
+      title: "【文章標題 11】",
+      category: "遊戲攻略",
+      date: "2026-12-05",
+      summary: "【文章摘要 40～60 字】",
+      cover: "cover-12.webp",
+      coverAlt: "【封面圖說明 11】",
+      body: `【文章內容：段落之間空一行。可用 ## 大標題、### 小標題、- 清單、!! 提示框】`
+    },
+    {
+      id: "article-13",
+      title: "【文章標題 12】",
+      category: "遊戲攻略",
+      date: "2026-12-05",
+      summary: "【文章摘要 40～60 字】",
+      cover: "cover-13.webp",
+      coverAlt: "【封面圖說明 12】",
+      body: `【文章內容：段落之間空一行。可用 ## 大標題、### 小標題、- 清單、!! 提示框】`
+    },
+    {
+      id: "article-14",
+      title: "【文章標題 13】",
+      category: "遊戲攻略",
+      date: "2026-12-05",
+      summary: "【文章摘要 40～60 字】",
+      cover: "cover-14.webp",
+      coverAlt: "【封面圖說明 13】",
+      body: `【文章內容：段落之間空一行。可用 ## 大標題、### 小標題、- 清單、!! 提示框】`
+    },
+    {
+      id: "article-15",
+      title: "【文章標題 14】",
+      category: "遊戲攻略",
+      date: "2026-12-05",
+      summary: "【文章摘要 40～60 字】",
+      cover: "cover-15.webp",
+      coverAlt: "【封面圖說明 14】",
+      body: `【文章內容：段落之間空一行。可用 ## 大標題、### 小標題、- 清單、!! 提示框】`
+    },
     {
       id: "format-demo",
       title: "【範例】文章格式說明",
