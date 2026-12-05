@@ -5,10 +5,16 @@
 ## 空白版型說明
 - 所有文字內容已清空，改成「【…】」標記，請直接搜尋「【」逐一填入。
 - 所有圖片已換成同檔名的灰藍色佔位圖，直接用自己的圖「同檔名覆蓋」即可：
-  - `logo.png`（400×354）、`favicon.png`（64×64）、`apple-touch-icon.png`（180×180）
+  - `logo.png`（橫式 1057×354）、`favicon.png`（64×64）、`apple-touch-icon.png`（180×180）
   - `promo-01.jpg` ～ `promo-10.jpg`（活動橫幅，2123×741）
-  - `card-01.jpg` ～ `card-06.jpg`（首頁卡片圖，941×706）
+  - `card-01.jpg` ～ `card-06.jpg`（首頁卡片圖，1250×500）
 - 全站背景圖為 `bg.png`（深青藍漸層），想換背景直接同檔名覆蓋。
 - 首頁文章卡片的封面圖為 1:1（建議 1000×1000）。
 - 文章封面：`cover-01` ～ `cover-15.webp`（1:1 動態圖，缺 11），對應 `articles-data.js` 內 14 篇空白文章。
 - 文章由 `articles-data.js`（或 `admin.html` 後台）管理；目前 14 篇文章只有封面，標題與內文待填。
+
+## 公告頁
+- `announcements.html`：公告列表（選單「公告」連到這裡）；`announcement.html?id=notice-01`：單則公告。
+- 公告內容都在 `announcements-data.js`（標題、分類、日期、摘要、封面、內文），封面一律 1250×500。
+- 首頁卡片設計欄的 6 張卡片依序連到 `notice-01` ～ `notice-06`，封面沿用 `card-01.jpg` ～ `card-06.jpg`。
+- 首頁的公告列會自動顯示最新一則公告，點了進入該則公告頁。

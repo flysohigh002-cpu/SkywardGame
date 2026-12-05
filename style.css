@@ -735,7 +735,7 @@ ul.kv.pay li{grid-template-columns:1fr;gap:2px}
 .fcards-sec .sec-head p{margin:6px 0 0;color:var(--muted)}
 .grid.fcards{grid-template-columns:1fr}
 .fcard{display:flex;flex-direction:column;color:inherit;text-decoration:none}
-.fcard .fimg{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;text-align:center;padding:0;overflow:hidden;position:relative}
+.fcard .fimg{aspect-ratio:1250/500;display:flex;align-items:center;justify-content:center;text-align:center;padding:0;overflow:hidden;position:relative}
 .fcard .fimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .fcard .body{display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:1;justify-content:center}
 .fcard h3{margin:0;font-size:1.12rem;line-height:1.4}
@@ -743,7 +743,7 @@ ul.kv.pay li{grid-template-columns:1fr;gap:2px}
 .fcard .go{margin-top:6px}
 @media (min-width:700px){
   .fcard{flex-direction:row;align-items:stretch}
-  .fcard .fimg{flex:0 0 38%;aspect-ratio:auto;min-height:200px}
+  .fcard .fimg{flex:0 0 46%;aspect-ratio:1250/500;min-height:0;align-self:center}
   .fcard .body{padding:24px 28px}
   .fcard h3{font-size:1.25rem}
 }
@@ -753,3 +753,14 @@ ul.kv.pay li{grid-template-columns:1fr;gap:2px}
 html{background:#143b4d}
 body::before{background:#143b4d url(bg.png) center top/cover no-repeat}
 body::after{display:none}
+
+/* ===== 橫式 Logo（1057×354）：高度固定、寬度自動；滑過時只放大不旋轉 ===== */
+.brand .logo{height:46px;width:auto}
+.f-brand .logo{height:48px;width:auto}
+.brand:hover .logo{transform:scale(1.06)}
+
+/* ===== 公告頁（announcements.html / announcement.html）：封面 1250×500（5:2）===== */
+.page-ann [data-ann-list]{gap:14px}
+.page-ann .thumb img{width:100%;height:auto;aspect-ratio:1250/500;object-fit:cover}
+.page-ann .post .cover img{width:100%;height:auto;aspect-ratio:1250/500;object-fit:cover}
+.page-ann .card.media .go{margin-top:6px}
