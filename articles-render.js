@@ -165,11 +165,19 @@
     var panel = grid.closest('.gpanel') || document, chips = panel.querySelector('[data-home-chips]'), cur = '';
     function homeCats() {
       var u = catsUsed();
-      return (!u.length && SHOW) ? CATS.filter(function (c) { return c !== '其他'; }) : u;
+      var base = (!u.length && SHOW) ? CATS.filter(function (c) { return c !== '其他'; }) : u;
+      /* 「公告」一定要有：它不是文章分類，而是連到公告頁 announcements.html */
+      if (base.indexOf(NOTICE_CAT) < 0) {
+        var at = CATS.indexOf(NOTICE_CAT), pos = base.length;
+        for (var i = 0; i < base.length; i++) if (CATS.indexOf(base[i]) > at) { pos = i; break; }
+        base = base.slice(0, pos).concat([NOTICE_CAT], base.slice(pos));
+      }
+      return base;
     }
     function drawChips() {
       if (!chips) return;
       var mk = function (label, c) {
+        if (c === NOTICE_CAT) return '<a class="chip" href="announcements.html">' + esc(label) + '</a>';
         return '<a class="chip" href="#" role="button" data-cat="' + esc(c) + '"' + (c === cur ? ' aria-current="true"' : '') + '>' + esc(label) + '</a>';
       };
       chips.innerHTML = mk('全部', '') + homeCats().map(function (c) { return mk(c, c); }).join('');
