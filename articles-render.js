@@ -1,6 +1,6 @@
 /* UG Online｜文章系統（這個檔案不需要修改）
    讀取 articles-data.js，自動產生：
-   1. 首頁文章區（可切換分類）與公告列
+   1. 首頁文章區（可切換分類）與最新消息列
    2. 所有文章列表（分類、分頁）
    3. 點文章 → 彈窗卡片（網址會變成 #a=文章代號，可以分享）
    4. 單篇文章完整頁：article.html?id=文章代號
@@ -8,13 +8,15 @@
 (function () {
   'use strict';
   var D = window.ARTICLES_DATA || {}, SITE = D.site || {};
-  var ALL = (D.articles || []).filter(function (a) { return a && a.id && a.title && !a.draft; });
+  var NEWS_CAT = SITE.newsCategory || '最新消息';
+  var EVERY = (D.articles || []).filter(function (a) { return a && a.id && a.title && !a.draft; });
+  /* 文章區（首頁文章卡片、所有文章）不含「最新消息」；最新消息有自己的頁面 */
+  var ALL = EVERY.filter(function (a) { return a.category !== NEWS_CAT; });
   var SHOW = SITE.showEmptySlots !== false;
   var NAME = SITE.name || 'UG Online';
-  var CATS = (SITE.categories && SITE.categories.length) ? SITE.categories : ['遊戲攻略', '新手教學', '活動', '公告', '其他'];
+  var CATS = (SITE.categories && SITE.categories.length) ? SITE.categories : ['遊戲攻略', '新手教學', '活動', '最新消息', '其他'];
   var HOME_N = +SITE.homeCount || 8;
-  var NOTICE_CAT = SITE.noticeCategory || '公告';
-  var each = function (sel, fn, root) { [].forEach.call((root || document).querySelectorAll(sel), fn); };
+    var each = function (sel, fn, root) { [].forEach.call((root || document).querySelectorAll(sel), fn); };
 
   /* ---------- 小工具 ---------- */
   function esc(s) {
@@ -24,7 +26,7 @@
   }
   function safe(u) { u = String(u || '').trim(); return /^(javascript|data|vbscript):/i.test(u) ? '' : u; }
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
-  function find(id) { for (var i = 0; i < ALL.length; i++) if (ALL[i].id === id) return ALL[i]; return null; }
+  function find(id) { for (var i = 0; i < EVERY.length; i++) if (EVERY[i].id === id) return EVERY[i]; return null; }
   function href(a) { return 'article.html?id=' + encodeURIComponent(a.id); }
   function latest() {
     return ALL.map(function (a, i) { return [a, i]; }).sort(function (x, y) {
@@ -160,24 +162,24 @@
     box.innerHTML = mk('全部', '') + used.map(function (c) { return mk(c, c); }).join('');
   });
 
-  /* ---------- 2. 首頁：文章區（分類切換）+ 公告列 ---------- */
+  /* ---------- 2. 首頁：文章區（分類切換）+ 最新消息列 ---------- */
   each('[data-home-grid]', function (grid) {
     var panel = grid.closest('.gpanel') || document, chips = panel.querySelector('[data-home-chips]'), cur = '';
     function homeCats() {
       var u = catsUsed();
       var base = (!u.length && SHOW) ? CATS.filter(function (c) { return c !== '其他'; }) : u;
-      /* 「公告」一定要有：它不是文章分類，而是連到公告頁 announcements.html */
-      if (base.indexOf(NOTICE_CAT) < 0) {
-        var at = CATS.indexOf(NOTICE_CAT), pos = base.length;
+      /* 「最新消息」一定要有：它不是文章分類，而是連到最新消息頁 announcements.html */
+      if (base.indexOf(NEWS_CAT) < 0) {
+        var at = CATS.indexOf(NEWS_CAT), pos = base.length;
         for (var i = 0; i < base.length; i++) if (CATS.indexOf(base[i]) > at) { pos = i; break; }
-        base = base.slice(0, pos).concat([NOTICE_CAT], base.slice(pos));
+        base = base.slice(0, pos).concat([NEWS_CAT], base.slice(pos));
       }
       return base;
     }
     function drawChips() {
       if (!chips) return;
       var mk = function (label, c) {
-        if (c === NOTICE_CAT) return '<a class="chip" href="announcements.html">' + esc(label) + '</a>';
+        if (c === NEWS_CAT) return '<a class="chip" href="announcements.html">' + esc(label) + '</a>';
         return '<a class="chip" href="#" role="button" data-cat="' + esc(c) + '"' + (c === cur ? ' aria-current="true"' : '') + '>' + esc(label) + '</a>';
       };
       chips.innerHTML = mk('全部', '') + homeCats().map(function (c) { return mk(c, c); }).join('');
@@ -200,7 +202,7 @@
   });
 
   each('[data-notice]', function (el) {
-    var n = latest().filter(function (a) { return a.category === NOTICE_CAT; })[0];
+    var n = latest().filter(function (a) { return a.category === NEWS_CAT; })[0];
     if (!n) return;
     var t = el.querySelector('.ntxt');
     if (t) t.textContent = n.title;
@@ -307,10 +309,6 @@
       document.title = '找不到文章｜' + NAME;
       root.innerHTML = '<section class="sec"><div class="wrap post"><h1>找不到這篇文章</h1><p>這篇文章可能已經移除，或網址有誤。</p><p><a class="btn blue" href="articles.html">回文章列表</a></p></div></section>';
     } else {
-      var list = latest(), i = list.indexOf(a), prev = list[i - 1], next = list[i + 1];
-      var pn = function (x, label, cls) {
-        return x ? '<a class="' + cls + '" href="' + href(x) + '"><small>' + label + '</small><b>' + esc(x.title) + '</b></a>' : '<span></span>';
-      };
       var rel = latest().filter(function (x) { return x !== a; });
       rel = rel.filter(function (x) { return x.category === a.category; }).concat(rel.filter(function (x) { return x.category !== a.category; })).slice(0, 3);
       var c = safe(a.cover);
@@ -318,7 +316,6 @@
         '<article class="wrap post" style="padding:28px 20px 56px">' +
         '<p class="crumb muted"><a href="index.html">首頁</a> / <a href="articles.html">所有文章</a> / ' + esc(a.title) + '</p>' +
         articleInner(a) +
-        '<nav class="pn" aria-label="上下篇">' + pn(prev, '較新文章', 'prevn') + pn(next, '較舊文章', 'nextn') + '</nav>' +
         '<p><a class="btn line" href="articles.html">回文章列表</a></p>' +
         '</article>' +
         (rel.length ? '<section class="sec alt"><div class="wrap"><div class="sec-head"><div><h2>延伸閱讀</h2></div><a class="more" href="articles.html">更多文章</a></div><div class="grid g3">' + rel.map(card).join('') + '</div></div></section>' : '');

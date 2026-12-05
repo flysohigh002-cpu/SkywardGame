@@ -1,14 +1,17 @@
-/* 【網站名稱】｜公告系統（這個檔案不需要修改）
-   讀取 announcements-data.js，自動產生：
-   1. 公告列表：announcements.html（分類、分頁）
-   2. 單則公告頁：announcement.html?id=公告代號
-   3. 首頁公告列（[data-ann-notice]）：顯示最新一則並連過去 */
+/* 【網站名稱】｜最新消息系統（這個檔案不需要修改）
+   讀取 articles-data.js，自動產生：
+   1. 最新消息列表：announcements.html（分類、分頁）
+   2. 單則消息頁：announcement.html?id=最新消息代號
+   3. 首頁最新消息列（[data-ann-notice]）：顯示最新一則並連過去 */
 (function () {
   'use strict';
-  var D = window.ANNOUNCEMENTS_DATA || {}, SITE = D.site || {};
-  var ALL = (D.announcements || []).filter(function (a) { return a && a.id && a.title && !a.draft; });
+  var D = window.ARTICLES_DATA || {}, SITE = D.site || {};
+  var NEWS_CAT = SITE.newsCategory || '最新消息';
+  var EVERY = (D.articles || []).filter(function (a) { return a && a.id && a.title && !a.draft; });
+  /* 最新消息 = 全站內容檔 articles-data.js 裡 category 為「最新消息」的那些 */
+  var ALL = EVERY.filter(function (a) { return a.category === NEWS_CAT; });
   var NAME = SITE.name || '【網站名稱】';
-  var CATS = (SITE.categories && SITE.categories.length) ? SITE.categories : ['最新公告'];
+  var CATS = (SITE.categories && SITE.categories.length) ? SITE.categories : [NEWS_CAT];
   var PER = +SITE.perPage || 12;
   var each = function (sel, fn) { [].forEach.call(document.querySelectorAll(sel), fn); };
 
@@ -20,7 +23,7 @@
   }
   function safe(u) { u = String(u || '').trim(); return /^(javascript|data|vbscript):/i.test(u) ? '' : u; }
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
-  function find(id) { for (var i = 0; i < ALL.length; i++) if (ALL[i].id === id) return ALL[i]; return null; }
+  function find(id) { for (var i = 0; i < EVERY.length; i++) if (EVERY[i].id === id) return EVERY[i]; return null; }
   function href(a) { return 'announcement.html?id=' + encodeURIComponent(a.id); }
   function latest() {
     return ALL.map(function (a, i) { return [a, i]; }).sort(function (x, y) {
@@ -65,7 +68,7 @@
     return String(src || '').replace(/\r/g, '').trim().split(/\n[ \t]*\n/).map(function (b) { return block(b.trim()); }).join('');
   }
 
-  /* ---------- 單則公告內文 ---------- */
+  /* ---------- 單則消息內文 ---------- */
   function inner(a) {
     var c = safe(a.cover);
     return '<p class="meta">' + (a.category ? '<span class="tag">' + esc(a.category) + '</span>' : '') +
@@ -79,10 +82,10 @@
     var c = safe(a.cover);
     return '<a class="card media" href="' + href(a) + '"><div class="thumb">' +
       (c ? '<img src="' + esc(c) + '" alt="' + esc(a.coverAlt || a.title) + '" width="1250" height="500" loading="lazy" decoding="async">'
-         : '<div class="ph img" style="aspect-ratio:1250/500">【公告封面 1250×500】</div>') +
+         : '<div class="ph img" style="aspect-ratio:1250/500">【消息封面 1250×500】</div>') +
       '</div><div class="body"><p class="meta">' + (a.category ? '<span class="tag">' + esc(a.category) + '</span>' : '') +
       (a.date ? '<span>' + esc(a.date) + '</span>' : '') + '</p><h3>' + esc(a.title) + '</h3>' +
-      '<p class="sum">' + esc(a.summary || '') + '</p><span class="go">查看公告</span></div></a>';
+      '<p class="sum">' + esc(a.summary || '') + '</p><span class="go">查看消息</span></div></a>';
   }
   function pager(el, page, pages, cat) {
     if (!el) return;
@@ -99,14 +102,14 @@
     el.innerHTML = h;
   }
 
-  /* ---------- 1. 公告列表 ---------- */
+  /* ---------- 1. 最新消息列表 ---------- */
   each('[data-ann-list]', function (box) {
     var qs = new URLSearchParams(location.search), cat = qs.get('cat') || '';
     var items = latest().filter(function (a) { return !cat || a.category === cat; });
     var pages = Math.max(1, Math.ceil(items.length / PER));
     var page = Math.min(pages, Math.max(1, parseInt(qs.get('page'), 10) || 1));
     items = items.slice((page - 1) * PER, page * PER);
-    box.innerHTML = items.length ? items.map(card).join('') : '<p class="muted">' + (cat ? '此分類公告即將發布。' : '公告即將發布，敬請期待。') + '</p>';
+    box.innerHTML = items.length ? items.map(card).join('') : '<p class="muted">' + (cat ? '此分類最新消息即將發布。' : '最新消息即將發布，敬請期待。') + '</p>';
     var nx = box.nextElementSibling;
     if (nx && nx.hasAttribute('data-pager')) pager(nx, page, pages, cat);
   });
@@ -119,7 +122,23 @@
     box.innerHTML = mk('全部', '') + used.map(function (c) { return mk(c, c); }).join('');
   });
 
-  /* ---------- 2. 首頁公告列：最新一則 ---------- */
+  /* ---------- 2a. 首頁「最新消息」卡片區：最新 N 則（預設 6），標題、摘要、封面、分類都來自 articles-data.js ---------- */
+  each('[data-news-cards]', function (box) {
+    var N = +SITE.newsHomeCount || 6, items = latest().slice(0, N), html = '';
+    items.forEach(function (a) {
+      var c = safe(a.cover);
+      html += '<a class="card media fcard" href="' + href(a) + '"><div class="ph img fimg">' +
+        (c ? '<img src="' + esc(c) + '" alt="' + esc(a.coverAlt || a.title) + '" width="1250" height="500" loading="lazy" decoding="async">' : '') +
+        '</div><div class="body"><span class="ph t">' + esc(a.category || NEWS_CAT) + '</span><h3>' + esc(a.title) + '</h3>' +
+        '<p>' + esc(a.summary || '') + '</p><span class="go">查看消息</span></div></a>';
+    });
+    for (var n = items.length; n < N; n++)
+      html += '<a class="card media fcard" href="announcements.html"><div class="ph img fimg" role="img" aria-label="【消息封面 ' + (n + 1) + '】"></div>' +
+        '<div class="body"><span class="ph t">【分類】</span><h3>【消息標題 ' + (n + 1) + '】</h3><p>【消息摘要】</p><span class="go">查看消息</span></div></a>';
+    box.innerHTML = html;
+  });
+
+  /* ---------- 2. 首頁消息列：最新一則 ---------- */
   each('[data-ann-notice]', function (el) {
     var n = latest()[0];
     if (!n) return;
@@ -128,28 +147,23 @@
     el.href = href(n);
   });
 
-  /* ---------- 3. 單則公告頁 ---------- */
+  /* ---------- 3. 單則消息頁 ---------- */
   var root = document.getElementById('ann-root');
   if (root) {
     var a = find(new URLSearchParams(location.search).get('id'));
     if (!a) {
-      document.title = '找不到公告｜' + NAME;
-      root.innerHTML = '<section class="sec"><div class="wrap post"><h1>找不到這則公告</h1><p>這則公告可能已經移除，或網址有誤。</p><p><a class="btn blue" href="announcements.html">回公告列表</a></p></div></section>';
+      document.title = '找不到最新消息｜' + NAME;
+      root.innerHTML = '<section class="sec"><div class="wrap post"><h1>找不到這則消息</h1><p>這則消息可能已經移除，或網址有誤。</p><p><a class="btn blue" href="announcements.html">回最新消息列表</a></p></div></section>';
     } else {
-      var list = latest(), i = list.indexOf(a), prev = list[i - 1], next = list[i + 1];
-      var pn = function (x, label, cls) {
-        return x ? '<a class="' + cls + '" href="' + href(x) + '"><small>' + label + '</small><b>' + esc(x.title) + '</b></a>' : '<span></span>';
-      };
-      var rel = list.filter(function (x) { return x !== a; }).slice(0, 2);
+      var rel = latest().filter(function (x) { return x !== a; }).slice(0, 2);
       var c = safe(a.cover);
       root.innerHTML =
         '<article class="wrap post" style="padding:28px 20px 56px">' +
-        '<p class="crumb muted"><a href="index.html">首頁</a> / <a href="announcements.html">公告</a> / ' + esc(a.title) + '</p>' +
+        '<p class="crumb muted"><a href="index.html">首頁</a> / <a href="announcements.html">最新消息</a> / ' + esc(a.title) + '</p>' +
         inner(a) +
-        '<nav class="pn" aria-label="上下則公告">' + pn(prev, '較新公告', 'prevn') + pn(next, '較舊公告', 'nextn') + '</nav>' +
-        '<p><a class="btn line" href="announcements.html">回公告列表</a></p>' +
+        '<p><a class="btn line" href="announcements.html">回最新消息列表</a></p>' +
         '</article>' +
-        (rel.length ? '<section class="sec alt"><div class="wrap"><div class="sec-head"><div><h2>更多公告</h2></div><a class="more" href="announcements.html">全部公告</a></div><div class="grid g2">' + rel.map(card).join('') + '</div></div></section>' : '');
+        (rel.length ? '<section class="sec alt"><div class="wrap"><div class="sec-head"><div><h2>更多消息</h2></div><a class="more" href="announcements.html">全部消息</a></div><div class="grid g2">' + rel.map(card).join('') + '</div></div></section>' : '');
 
       document.title = a.title + '｜' + NAME;
       var meta = function (sel, v) { var m = document.querySelector(sel); if (m) m.setAttribute('content', v); };

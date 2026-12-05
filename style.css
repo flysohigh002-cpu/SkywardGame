@@ -613,7 +613,7 @@ footer.site{border-radius:28px;background:radial-gradient(60% 80% at 100% 0%,rgb
 
 
 /* =========================================================
-   首頁 App 版型（參考 UG 手機版）：Banner → 公告列 → 分類標籤 → 兩欄卡片
+   首頁 App 版型（參考 UG 手機版）：Banner → 最新消息列 → 分類標籤 → 兩欄卡片
    ========================================================= */
 .home-app{max-width:1100px;margin:0 auto;padding:6px 10px 0}
 .banner{margin:0}
@@ -759,7 +759,7 @@ body::after{display:none}
 .f-brand .logo{height:48px;width:auto}
 .brand:hover .logo{transform:scale(1.06)}
 
-/* ===== 公告頁（announcements.html / announcement.html）：封面 1250×500（5:2）===== */
+/* ===== 最新消息頁（announcements.html / announcement.html）：封面 1250×500（5:2）===== */
 .page-ann [data-ann-list]{gap:14px}
 .page-ann .thumb img{width:100%;height:auto;aspect-ratio:1250/500;object-fit:cover}
 .page-ann .post .cover img{width:100%;height:auto;aspect-ratio:1250/500;object-fit:cover}

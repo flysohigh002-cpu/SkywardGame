@@ -130,9 +130,9 @@ dialog.adm-dlg p{margin:6px 0;font-size:.88rem;color:var(--a-mute)}
   var $ = function (id) { return document.getElementById(id); };
   var DRAFT_KEY = 'ug_admin_draft_v1', CFG_KEY = 'ug_admin_cfg_v1', TOKEN_KEY = 'ug_admin_token';
   var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
-  var DEFAULT_CATS = ['遊戲攻略', '新手教學', '活動', '公告', '其他'];
+  var DEFAULT_CATS = ['遊戲攻略', '新手教學', '活動', '最新消息', '其他'];
 
-  var cfg = { owner: 'flysohigh002-cpu', repo: 'uggame-site', branch: 'main', path: 'articles-data.js' };
+  var cfg = { owner: 'flysohigh002-cpu', repo: 'SkywardGame', branch: 'main', path: 'articles-data.js' };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch (e) {}
 
   var baseData = clone(window.ARTICLES_DATA || { site: {}, articles: [] });
