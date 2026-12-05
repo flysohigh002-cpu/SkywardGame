@@ -79,6 +79,12 @@
     if (/^!!\s+/.test(b)) return '<div class="note">' + inline(b.replace(/^!!\s+/, '')).replace(/\n/g, '<br>') + '</div>';
     return '<p>' + lines.map(inline).join('<br>') + '</p>';
   }
+  /* 內文第一行若是「## 和標題相同的大標題」就略過（內頁最上方已經顯示過標題，避免出現兩次） */
+  function bodyOf(a) {
+    var src = String(a.body || ''), m = src.match(/^\s*##[ \t]*([^\n]*)\n?/);
+    var same = function (s) { return String(s).replace(/[\s\u3000]+/g, '').toLowerCase(); };
+    return (m && same(m[1]) === same(a.title)) ? src.slice(m[0].length) : src;
+  }
   function markdown(src) {
     return String(src || '').replace(/\r/g, '').trim().split(/\n[ \t]*\n/).map(function (b) { return block(b.trim()); }).join('');
   }
@@ -92,7 +98,7 @@
       '<h1>' + esc(a.title || '（尚未填標題）') + '</h1>' +
       (a.summary ? '<p class="lead">' + esc(a.summary) + '</p>' : '') +
       (c ? '<figure class="cover"><img src="' + esc(c) + '" alt="' + esc(a.coverAlt || a.title || '') + '" decoding="async"></figure>' : '') +
-      '<div class="post-body">' + markdown(a.body) + '</div>';
+      '<div class="post-body">' + markdown(bodyOf(a)) + '</div>';
   }
 
   /* ---------- 卡片 ---------- */
