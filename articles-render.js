@@ -7,9 +7,21 @@
    編輯文章請用 admin.html，改完發布後所有頁面會一起更新。 */
 (function () {
   'use strict';
+
+  /* ---------- 資料整理：摘要留空 → 自動取內文開頭；分類留空 → 用第一個分類 ---------- */
+  function plain(s) {
+    return String(s || '').split('\n').filter(function (l) { return !/^\s*#{1,6}\s/.test(l) && !/^\s*-{3,}\s*$/.test(l); }).join(' ')
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/(^|\s)(>|-|\d+\.|!!)\s+/g, '$1').replace(/[*`_~]/g, '').replace(/\s+/g, ' ').trim();
+  }
+  function norm(a) {
+    if (!a.summary) { var t = plain(a.body); a.summary = t.length > 60 ? t.slice(0, 60) + '…' : t; }
+    if (!a.category) a.category = (SITE.categories && SITE.categories[0]) || '遊戲攻略';
+    return a;
+  }
   var D = window.ARTICLES_DATA || {}, SITE = D.site || {};
   var NEWS_CAT = SITE.newsCategory || '最新消息';
-  var EVERY = (D.articles || []).filter(function (a) { return a && a.id && a.title && !a.draft; });
+  var EVERY = (D.articles || []).filter(function (a) { return a && a.id && a.title && !a.draft; }).map(function (a) { return norm(a); });
   /* 文章區（首頁文章卡片、所有文章）不含「最新消息」；最新消息有自己的頁面 */
   var ALL = EVERY.filter(function (a) { return a.category !== NEWS_CAT; });
   var SHOW = SITE.showEmptySlots !== false;

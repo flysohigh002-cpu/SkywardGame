@@ -5,9 +5,21 @@
    3. 首頁最新消息列（[data-ann-notice]）：顯示最新一則並連過去 */
 (function () {
   'use strict';
+
+  /* ---------- 資料整理：摘要留空 → 自動取內文開頭；分類留空 → 用第一個分類 ---------- */
+  function plain(s) {
+    return String(s || '').split('\n').filter(function (l) { return !/^\s*#{1,6}\s/.test(l) && !/^\s*-{3,}\s*$/.test(l); }).join(' ')
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/(^|\s)(>|-|\d+\.|!!)\s+/g, '$1').replace(/[*`_~]/g, '').replace(/\s+/g, ' ').trim();
+  }
+  function norm(a) {
+    if (!a.summary) { var t = plain(a.body); a.summary = t.length > 60 ? t.slice(0, 60) + '…' : t; }
+    if (!a.category) a.category = (SITE.categories && SITE.categories[0]) || '遊戲攻略';
+    return a;
+  }
   var D = window.ARTICLES_DATA || {}, SITE = D.site || {};
   var NEWS_CAT = SITE.newsCategory || '最新消息';
-  var EVERY = (D.articles || []).filter(function (a) { return a && a.id && a.title && !a.draft; });
+  var EVERY = (D.articles || []).filter(function (a) { return a && a.id && a.title && !a.draft; }).map(function (a) { return norm(a); });
   /* 最新消息 = 全站內容檔 articles-data.js 裡 category 為「最新消息」的那些 */
   var ALL = EVERY.filter(function (a) { return a.category === NEWS_CAT; });
   var NAME = SITE.name || '【網站名稱】';

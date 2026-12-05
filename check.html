@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>內容檔檢查｜articles-data.js</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#143b4d;color:#e8f0ff;font:16px/1.7 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;padding:24px 16px 64px}
+main{max-width:860px;margin:0 auto}
+h1{font-size:1.5rem;margin:0 0 4px}
+.sub{color:#9fb6d0;margin:0 0 20px}
+.sum{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 20px}
+.sum span{background:#121f3a;border:1px solid #2a4a66;border-radius:999px;padding:4px 14px;font-size:.95rem}
+.box{background:#121f3a;border:1px solid #2a4a66;border-radius:14px;padding:14px 18px;margin:0 0 12px}
+.box h2{font-size:1.05rem;margin:0 0 6px}
+.err{border-color:#e5484d}.err h2{color:#ff8b8f}
+.warn{border-color:#d9a43a}.warn h2{color:#ffd37a}
+.ok{border-color:#2e9e72}.ok h2{color:#7be0b4}
+ul{margin:4px 0 0;padding-left:1.2em}li{margin:2px 0}
+code{background:#0b1a2a;border-radius:6px;padding:1px 6px;font-size:.92em}
+a{color:#7cc4ff}
+</style>
+</head>
+<body>
+<main>
+<h1>內容檔檢查</h1>
+<p class="sub">檢查 <code>articles-data.js</code> 有沒有寫錯。改完檔案、上傳後，重新整理這一頁就會更新。　<a href="index.html">回首頁</a></p>
+<div id="out"><div class="box"><h2>檢查中…</h2></div></div>
+</main>
+<script>
+(function(){
+  var out=document.getElementById('out'), syntaxErr=null, fileMissing=false;
+  window.addEventListener('error',function(e){
+    if(!syntaxErr) syntaxErr={msg:e.message||'',line:e.lineno||0,col:e.colno||0};
+  });
+  var s=document.createElement('script');
+  s.src='articles-data.js?_='+Date.now();
+  s.onload=function(){ setTimeout(run,0); };
+  s.onerror=function(){ fileMissing=true; setTimeout(run,0); };
+  document.head.appendChild(s);
+
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function box(cls,title,items){
+    return '<div class="box '+cls+'"><h2>'+title+'</h2>'+(items&&items.length?'<ul>'+items.map(function(i){return '<li>'+i+'</li>';}).join('')+'</ul>':'')+'</div>';
+  }
+  function run(){
+    var D=window.ARTICLES_DATA;
+    if(fileMissing){
+      out.innerHTML=box('err','✖ 找不到 articles-data.js',['檔名或位置不對？它要和 check.html 放在同一個資料夾。']);
+      return;
+    }
+    if(syntaxErr || !D){
+      var where=(syntaxErr&&syntaxErr.line)?('錯誤出現在第 <b>'+syntaxErr.line+'</b> 行附近：'+esc(syntaxErr.msg)):'瀏覽器沒有提供行號（用本機直接開檔時常見），請檢查最近改過的那一篇'+(syntaxErr&&syntaxErr.msg&&syntaxErr.msg!=='Script error.'?'：'+esc(syntaxErr.msg):'');
+      out.innerHTML=box('err','✖ 檔案有語法錯誤，網站目前會整個變空白',[where,
+        '通常出在那一行<b>或它的上一篇</b>：','漏了逗號 <code>,</code>（每篇 <code>}</code> 後面要有逗號）','標題或摘要裡出現半形雙引號 <code>"</code>（請改用「」）','內文裡出現反引號 <code>`</code> 或 <code>${</code>','引號或括號沒有成對']);
+      return;
+    }
+    var site=D.site||{}, cats=site.categories||[], news=site.newsCategory||'最新消息', list=D.articles||[];
+    var errs=[],warns=[],seen={},imgs=[],drafts=0,live=0,nNews=0,ph=0;
+    list.forEach(function(a,i){
+      var tag='第 '+(i+1)+' 篇'+(a&&a.title?'「'+esc(a.title)+'」':'');
+      if(!a||typeof a!=='object'){errs.push('第 '+(i+1)+' 篇不是正確的格式');return;}
+      if(!a.id) errs.push(tag+'：缺少 <code>id</code>'); else {
+        if(!/^[A-Za-z0-9_-]+$/.test(a.id)) errs.push(tag+'：id <code>'+esc(a.id)+'</code> 只能用英數字、- 和 _');
+        if(seen[a.id]) errs.push(tag+'：id <code>'+esc(a.id)+'</code> 和第 '+seen[a.id]+' 篇重複'); else seen[a.id]=i+1;
+      }
+      if(!a.title) errs.push(tag+'：缺少 <code>title</code>（沒有標題的文章不會顯示）');
+      if(a.date && !/^\d{4}-\d{2}-\d{2}$/.test(a.date)) warns.push(tag+'：日期 <code>'+esc(a.date)+'</code> 格式應為 YYYY-MM-DD');
+      if(!a.date) warns.push(tag+'：沒有日期，會排在最後面');
+      if(a.category && cats.indexOf(a.category)<0) warns.push(tag+'：分類「'+esc(a.category)+'」不在 site.categories 裡');
+      if(!a.body) warns.push(tag+'：沒有內文');
+      if(a.draft){drafts++;} else if(a.id&&a.title){ live++; if(a.category===news) nNews++; }
+      var txt=[a.title,a.summary,a.body].join(' '); if(!a.draft && txt.indexOf('【')>-1) ph++;
+      if(a.cover && !a.draft) imgs.push({tag:tag,src:a.cover});
+    });
+    var done=0,missing=[];
+    function finish(){
+      var h='';
+      h+='<div class="sum"><span>共 '+list.length+' 篇</span><span>公開 '+live+'</span><span>草稿 '+drafts+'</span><span>'+esc(news)+' '+nNews+'</span><span>還有【】待填 '+ph+'</span></div>';
+      missing.forEach(function(m){errs.push(m.tag+'：找不到封面圖 <code>'+esc(m.src)+'</code>（檔名打錯，或圖片還沒上傳？）');});
+      if(nNews<(+site.newsHomeCount||6)) warns.push('最新消息只有 '+nNews+' 則，首頁卡片區會用空白版位補滿 '+(+site.newsHomeCount||6)+' 張');
+      if(errs.length) h+=box('err','✖ 需要修正（'+errs.length+'）',errs);
+      if(warns.length) h+=box('warn','⚠ 建議留意（'+warns.length+'）',warns);
+      if(!errs.length && !warns.length) h+=box('ok','✔ 沒有發現問題');
+      else if(!errs.length) h+=box('ok','✔ 沒有會讓網站出錯的問題');
+      out.innerHTML=h;
+    }
+    if(!imgs.length) return finish();
+    imgs.forEach(function(it){
+      var im=new Image();
+      im.onload=function(){ if(++done===imgs.length) finish(); };
+      im.onerror=function(){ missing.push(it); if(++done===imgs.length) finish(); };
+      im.src=it.src;
+    });
+  }
+})();
+</script>
+</body>
+</html>
